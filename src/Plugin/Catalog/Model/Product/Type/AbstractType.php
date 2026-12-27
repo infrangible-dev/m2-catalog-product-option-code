@@ -2,72 +2,104 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogProductOptionCode\Plugin\Catalog\Model\Product\Type;
-
-use Magento\Catalog\Model\Product;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\CatalogProductOptionCode\Plugin\Catalog\Model\Product\Type;
+
+use FeWeDev\Base\Variables;
+use Magento\Catalog\Model\Product;
+use Magento\Catalog\Model\Product\Option\Value;
+
+/**
+ * Stores the codes of the custom options and of their selected values with the order item.
  */
 class AbstractType
 {
     /**
+     * @param Variables $variables
+     */
+    public function __construct(protected Variables $variables)
+    {
+    }
+
+    /**
+     * Adds "option_code" and "option_value_code" to the options.
+     *
+     * If several values are selected, their codes are separated by commas, like the IDs in "option_value".
+     *
+     * @param Product\Type\AbstractType $subject
+     * @param array $result
+     * @phpstan-param array<string, mixed> $result
+     * @param Product $product
+     *
+     * @return array
+     * @phpstan-return array<string, mixed>
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterGetOrderOptions(
-        Product\Type\AbstractType $subject,
-        array $result,
-        Product $product
-    ): array {
-        $optionIds = $product->getCustomOption('option_ids');
+    public function afterGetOrderOptions(Product\Type\AbstractType $subject, array $result, Product $product): array
+    {
+        if (! isset($result['options']) || ! is_array($result['options'])) {
+            return $result;
+        }
 
-        if ($optionIds) {
-            foreach (explode(
-                ',',
-                $optionIds->getValue() ?? ''
-            ) as $optionId) {
-                $option = $product->getOptionById($optionId);
+        foreach ($result['options'] as $key => $optionData) {
+            if (! is_array($optionData) || ! is_numeric($optionData['option_id'] ?? null)) {
+                continue;
+            }
 
-                if ($option) {
-                    $optionCode = $option->getData('code');
+            $option = $product->getOptionById((int)$optionData['option_id']);
 
-                    if ($optionCode) {
-                        foreach ($result[ 'options' ] as $optionKey => $optionData) {
-                            if ($optionData[ 'option_id' ] === $optionId) {
-                                $result[ 'options' ][ $optionKey ][ 'option_code' ] = $optionCode;
-                            }
-                        }
-                    }
+            if ($option === null) {
+                continue;
+            }
 
-                    $optionValues = $option->getValues();
+            $optionCode = $this->variables->stringValueOrDefault($option->getData('code'));
 
-                    if ($optionValues) {
-                        $confItemOption =
-                            $product->getCustomOption(Product\Type\AbstractType::OPTION_PREFIX . $option->getId());
+            if ($optionCode !== '') {
+                $result['options'][$key]['option_code'] = $optionCode;
+            }
 
-                        $valueId = $confItemOption->getValue();
+            $valueCodes = $this->getValueCodes($option, $optionData['option_value'] ?? null);
 
-                        foreach ($optionValues as $optionValue) {
-                            if ($optionValue->getOptionTypeId() == $valueId) {
-                                $optionValueCode = $optionValue->getData('code');
-
-                                if ($optionValueCode) {
-                                    foreach ($result[ 'options' ] as $optionKey => $optionData) {
-                                        if ($optionData[ 'option_id' ] === $optionId) {
-                                            $result[ 'options' ][ $optionKey ][ 'option_value_code' ] =
-                                                $optionValueCode;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            if ($valueCodes !== []) {
+                $result['options'][$key]['option_value_code'] = implode(',', $valueCodes);
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Returns the codes of the selected values, without the values that have no code.
+     *
+     * @param Product\Option $option
+     * @param mixed $selectedValues the ID of the value, or several IDs separated by commas
+     *
+     * @return string[]
+     */
+    private function getValueCodes(Product\Option $option, mixed $selectedValues): array
+    {
+        $values = $option->getValues() ?? [];
+        $codes = [];
+
+        foreach (explode(',', $this->variables->stringValueOrDefault($selectedValues)) as $valueId) {
+            foreach ($values as $value) {
+                if (! $value instanceof Value) {
+                    continue;
+                }
+
+                $code = $this->variables->stringValueOrDefault($value->getData('code'));
+
+                if ($code !== '' && $this->variables->stringValueOrDefault($value->getOptionTypeId()) === $valueId) {
+                    $codes[] = $code;
+                }
+            }
+        }
+
+        return $codes;
     }
 }

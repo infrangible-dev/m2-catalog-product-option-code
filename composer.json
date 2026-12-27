@@ -2,7 +2,7 @@
     "name": "infrangible/m2-catalog-product-option-code",
     "description": "Adds a code field to custom options and their values. The codes are saved with ordered items and returned by the order API, which makes it easier to pass options to ERP and other systems.",
     "type": "magento2-module",
-    "version": "1.1.2",
+    "version": "2.0.0",
     "license": "MIT",
     "keywords": [
         "Magento",
@@ -14,7 +14,7 @@
         "option SKU for ERP",
         "custom options in the order API"
     ],
-    "homepage": "https://github.com/infrangible-dev/m2-catalog-product-option-code",
+    "homepage": "https://www.infrangible.dev/modules/catalog-product-option-code",
     "authors": [
         {
             "name": "Andreas Knollmann",
@@ -24,9 +24,16 @@
         }
     ],
     "require": {
-        "php": ">=7.1",
-        "magento/framework": "~102.0.0|~103.0.0",
-        "infrangible/m2-foundation": "~2.2.0"
+        "php": ">=8.1",
+        "fewedev/base": "~2.4.3",
+        "infrangible/m2-foundation": "~3.0.3",
+        "magento/framework": "~103.0.6",
+        "magento/module-catalog": "~104.0.6",
+        "magento/module-sales": "~103.0.6",
+        "magento/module-ui": "~101.2.6"
+    },
+    "require-dev": {
+        "infrangible/phpstan-magento": "~1.2.0"
     },
     "autoload": {
         "files": [

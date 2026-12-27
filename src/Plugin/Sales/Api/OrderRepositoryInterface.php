@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionCode\Plugin\Sales\Api;
 
 use Infrangible\CatalogProductOptionCode\Helper\Data;
@@ -9,39 +15,52 @@ use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\Data\OrderSearchResultInterface;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the codes and labels of the custom options to the orders.
  */
 class OrderRepositoryInterface
 {
-    /** @var Data */
-    protected $helper;
-
-    public function __construct(Data $helper)
+    /**
+     * @param Data $helper
+     */
+    public function __construct(protected Data $helper)
     {
-        $this->helper = $helper;
     }
 
-    /** @noinspection PhpUnusedParameterInspection */
+    /**
+     * Adds the codes and labels to the orders of a list.
+     *
+     * @param \Magento\Sales\Api\OrderRepositoryInterface $subject
+     * @param OrderSearchResultInterface $result
+     *
+     * @return OrderSearchResultInterface
+     * @noinspection PhpUnusedParameterInspection
+     */
     public function afterGetList(
         \Magento\Sales\Api\OrderRepositoryInterface $subject,
-        OrderSearchResultInterface $orderSearchResult
+        OrderSearchResultInterface $result
     ): OrderSearchResultInterface {
-        foreach ($orderSearchResult->getItems() as $order) {
+        foreach ($result->getItems() as $order) {
             $this->helper->addCodeAndLabelToOrder($order);
         }
 
-        return $orderSearchResult;
+        return $result;
     }
 
-    /** @noinspection PhpUnusedParameterInspection */
+    /**
+     * Adds the codes and labels to a single order.
+     *
+     * @param \Magento\Sales\Api\OrderRepositoryInterface $subject
+     * @param OrderInterface $result
+     *
+     * @return OrderInterface
+     * @noinspection PhpUnusedParameterInspection
+     */
     public function afterGet(
         \Magento\Sales\Api\OrderRepositoryInterface $subject,
-        OrderInterface $order
+        OrderInterface $result
     ): OrderInterface {
-        $this->helper->addCodeAndLabelToOrder($order);
+        $this->helper->addCodeAndLabelToOrder($result);
 
-        return $order;
+        return $result;
     }
 }

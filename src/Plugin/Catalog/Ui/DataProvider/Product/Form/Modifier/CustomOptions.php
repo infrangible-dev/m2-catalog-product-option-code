@@ -2,77 +2,88 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionCode\Plugin\Catalog\Ui\DataProvider\Product\Form\Modifier;
 
 use FeWeDev\Base\Arrays;
+use Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions as CustomOptionsModifier;
 use Magento\Ui\Component\Form\Element\DataType\Text;
 use Magento\Ui\Component\Form\Element\Input;
 use Magento\Ui\Component\Form\Field;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the field "Code" to the custom options of the product form and to their values.
  */
 class CustomOptions
 {
+    /** Name of the field and of the columns in the database. */
     public const FIELD_CODE_NAME = 'code';
 
-    /** @var Arrays */
-    protected $arrays;
+    /** The field is in front of the other fields. */
+    private const SORT_ORDER = 5;
 
-    public function __construct(Arrays $arrays)
+    /**
+     * @param Arrays $arrays
+     */
+    public function __construct(protected Arrays $arrays)
     {
-        $this->arrays = $arrays;
     }
 
     /**
+     * Adds the fields.
+     *
+     * @param CustomOptionsModifier $subject
+     * @param array $result
+     * @phpstan-param array<string, mixed> $result
+     *
+     * @return array
+     * @phpstan-return array<int|string, mixed>
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterModifyMeta(
-        \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions $subject,
-        array $meta
-    ): array {
-        $meta = $this->arrays->addDeepValue(
-            $meta,
-            [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_COMMON_NAME,
-                'children',
-                static::FIELD_CODE_NAME
-            ],
-            $this->getCodeFieldConfig(5)
+    public function afterModifyMeta(CustomOptionsModifier $subject, array $result): array
+    {
+        $optionPath = [
+            CustomOptionsModifier::GROUP_CUSTOM_OPTIONS_NAME,
+            'children',
+            CustomOptionsModifier::GRID_OPTIONS_NAME,
+            'children',
+            'record',
+            'children',
+            CustomOptionsModifier::CONTAINER_OPTION,
+            'children'
+        ];
+
+        $result = $this->arrays->addDeepValue(
+            $result,
+            [...$optionPath, CustomOptionsModifier::CONTAINER_COMMON_NAME, 'children', self::FIELD_CODE_NAME],
+            $this->getCodeFieldConfig()
         );
 
         return $this->arrays->addDeepValue(
-            $meta,
+            $result,
             [
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GROUP_CUSTOM_OPTIONS_NAME,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_OPTIONS_NAME,
-                'children',
-                'record',
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::CONTAINER_OPTION,
-                'children',
-                \Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\CustomOptions::GRID_TYPE_SELECT_NAME,
+                ...$optionPath,
+                CustomOptionsModifier::GRID_TYPE_SELECT_NAME,
                 'children',
                 'record',
                 'children',
-                static::FIELD_CODE_NAME
+                self::FIELD_CODE_NAME
             ],
-            $this->getCodeFieldConfig(5)
+            $this->getCodeFieldConfig()
         );
     }
 
-    protected function getCodeFieldConfig(int $sortOrder): array
+    /**
+     * Returns the configuration of the field.
+     *
+     * @return array<string, mixed>
+     */
+    private function getCodeFieldConfig(): array
     {
         return [
             'arguments' => [
@@ -81,9 +92,10 @@ class CustomOptions
                         'label'         => __('Code'),
                         'componentType' => Field::NAME,
                         'formElement'   => Input::NAME,
-                        'dataScope'     => static::FIELD_CODE_NAME,
+                        'dataScope'     => self::FIELD_CODE_NAME,
                         'dataType'      => Text::NAME,
-                        'sortOrder'     => $sortOrder
+                        'sortOrder'     => self::SORT_ORDER,
+                        'validation'    => ['max_text_length' => 255]
                     ]
                 ]
             ]
