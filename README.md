@@ -33,6 +33,10 @@ Attributes without a value are left out. The code and the label of the value are
 selectable values; other modules can add their option types with the argument `valueTypes` of
 `Infrangible\CatalogProductOptionCode\Helper\Data` in `di.xml`.
 
+## Hyvä
+
+The module works with Luma and with the Hyvä theme; no companion module is needed.
+
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.6 or newer
